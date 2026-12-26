@@ -607,14 +607,6 @@ export async function handleAuraChat(req: Request, res: Response) {
             finalReply = `The route from **Gate A9** to **${matchedDest}** has been displayed on the map.`;
           }
         }
-          if (!matchedDest) {
-            finalReply = `I couldn't find a valid destination named "${rawDest}".`;
-            finalAction = { type: 'navigate' };
-          } else {
-            finalAction = { type: 'navigate', poiId: matchedDest };
-            finalReply = `I've opened the map for **${matchedDest}**. If you need a route, please let me know your starting location.`;
-          }
-        }
       }
     } else if (calledTool === 'check_baggage_status') {
       // AUTONOMOUS: Identify BOTH bags, report status, open Baggage Guidance
