@@ -53,6 +53,7 @@ const KNOWN_AIRPORT_LOCATIONS: string[] = [
   'Gate B3',
   'Gate B36',
   'Gate C54',
+  'Cafeteria',
   'Security Checkpoint 1',
   'Security Checkpoint 2',
   'Security Check',
