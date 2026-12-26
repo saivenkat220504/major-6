@@ -134,7 +134,12 @@ AGENT AUTHORITY & PERMISSION MODEL
 ================================================================================
 
 1. AUTONOMOUS ACTIONS (Aura can execute directly):
-   - "find_route": Route planning between source and destination inside the terminal. Extract the EXACT source and destination provided by the user (e.g. if the user says "entrance 10", extract source as "Entrance 10"). Do NOT substitute other locations (like "Main Entrance").
+   - "find_route": Route planning between source and destination inside the terminal.
+     * If the user mentions the source clearly, extract the EXACT source provided (e.g., "i am at entrance 10 help to reach Gate A9" -> source: "Entrance 10", destination: "Gate A9").
+     * If the user does NOT mention the source clearly (e.g., "Help me to reach a nearby food court" or "Help me to reach a nearby washroom"), assume source = "Gate A9".
+     * Destination mapping when user asks for nearby facilities:
+       - "food court" / "food" / "eat" / "restaurant" -> destination = "Cafeteria"
+       - "washroom" / "restroom" / "toilet" -> destination = "Toilets 5"
    - "check_baggage_status": Retrieve real-time baggage status for all checked bags belonging to the passenger (Bag 1: Tag 176-8927361 Arrived at Belt 4, Bag 2: Tag 176-8927362 Arrived at Belt 4). Always explicitly list both bags and their locations/statuses clearly.
    - "get_flight_info": Retrieve and provide passenger travel details (flight number, seat, gate, terminal, origin, destination, boarding countdown) directly from the scanned ticket data. ALWAYS call get_flight_info whenever the user asks about their flight number, seat, gate, terminal, destination, origin, ticket, or boarding info.
 
@@ -144,7 +149,6 @@ AGENT AUTHORITY & PERMISSION MODEL
 
 3. OPEN_ONLY ACTIONS (Aura opens the module and instructs user what to select):
    - "open_transit_hub": For buses, trains, metros, taxis. Instruct user to select airport and mode of transport, then select Check Connectivity. DO NOT click buttons inside.
-   - "open_meal_delivery": For food, drinks, restaurant browsing. Instruct user to choose a restaurant and proceed to food selection. DO NOT place orders or select restaurants.
    - "open_emergency_contact": For emergencies, accidents, safety concerns, severe pain, medical alerts, police, or misplaced baggage. Explain that the Emergency Contact page provides 3 options:
        a) Medical Emergency (SOS button + Dial button)
        b) Police (SOS button + Dial button)
@@ -181,7 +185,7 @@ RESPONSE FORMAT
 ================================================================================
 You MUST respond with a JSON object with this exact shape:
 {
-  "matched_intent": "find_route" | "check_baggage_status" | "guide_verify_bag" | "get_flight_info" | "guide_live_flight_location" | "open_transit_hub" | "open_meal_delivery" | "open_emergency_contact" | "open_personal_guardian" | "open_translation" | "open_boarding_pass" | "open_profile" | "open_disability_assistance" | "airport_info" | "irrelevant" | "none",
+  "matched_intent": "find_route" | "check_baggage_status" | "guide_verify_bag" | "get_flight_info" | "guide_live_flight_location" | "open_transit_hub" | "open_emergency_contact" | "open_personal_guardian" | "open_translation" | "open_boarding_pass" | "open_profile" | "open_disability_assistance" | "airport_info" | "irrelevant" | "none",
   "action_payload": {
     "source": "string or null",
     "destination": "string or null"
@@ -464,14 +468,6 @@ export async function handleAuraChat(req: Request, res: Response) {
         {
           type: 'function',
           function: {
-            name: 'open_meal_delivery',
-            description: 'Open Meal Delivery screen to browse restaurants and pre-book meals.',
-            parameters: { type: 'object', properties: {} },
-          },
-        },
-        {
-          type: 'function',
-          function: {
             name: 'open_emergency_contact',
             description: 'Open Emergency Contact screen for 24/7 Police, Medical, Fire & Airport Security dispatch.',
             parameters: { type: 'object', properties: {} },
@@ -602,7 +598,15 @@ export async function handleAuraChat(req: Request, res: Response) {
             finalReply = `The route from **${matchedSource}** to **${matchedDest}** has been displayed on the map.`;
           }
         } else {
-          // Only destination provided
+          // Only destination provided — default source to Gate A9
+          if (!matchedDest) {
+            finalReply = `I couldn't find a valid airport destination for "${rawDest}".`;
+            finalAction = { type: 'navigate' };
+          } else {
+            finalAction = { type: 'navigate', from: 'Gate A9', to: matchedDest };
+            finalReply = `The route from **Gate A9** to **${matchedDest}** has been displayed on the map.`;
+          }
+        }
           if (!matchedDest) {
             finalReply = `I couldn't find a valid destination named "${rawDest}".`;
             finalAction = { type: 'navigate' };
@@ -641,10 +645,6 @@ export async function handleAuraChat(req: Request, res: Response) {
       // OPEN_ONLY: Open Transit Services, instruct user. DO NOT click controls.
       finalAction = { type: 'transit_services' };
       finalReply = "I've opened Transit Services. Please select the airport and your preferred mode of transport, then select Check Connectivity to view the available transit options.";
-    } else if (calledTool === 'open_meal_delivery') {
-      // OPEN_ONLY: Open Meal Delivery, instruct user. DO NOT order food.
-      finalAction = { type: 'meal_delivery' };
-      finalReply = "Meal Delivery is open. Please select a restaurant and proceed to food selection.";
     } else if (calledTool === 'open_emergency_contact') {
       // OPEN_ONLY: Open Emergency Contact, instruct user. DO NOT click broadcast.
       finalAction = { type: 'emergency_contact' };
@@ -741,14 +741,6 @@ export async function handleAuraChat(req: Request, res: Response) {
         replyLower.includes('transit')
       ) {
         finalAction = { type: 'transit_services' };
-      } else if (
-        msgLower.includes('food') ||
-        msgLower.includes('eat') ||
-        msgLower.includes('restaurant') ||
-        msgLower.includes('meal') ||
-        replyLower.includes('meal delivery')
-      ) {
-        finalAction = { type: 'meal_delivery' };
       } else if (
         msgLower.includes('guardian') ||
         msgLower.includes('mentor') ||
