@@ -569,8 +569,13 @@ export async function handleAuraChat(req: Request, res: Response) {
       finalReply = 'Please ask something relevant to your airport journey.';
       finalAction = null;
     } else if (calledTool === 'find_route') {
-      const rawSource = toolArgs.source || parsedDecision.action_payload?.source || '';
+      let rawSource = toolArgs.source || parsedDecision.action_payload?.source || '';
       const rawDest = toolArgs.destination || parsedDecision.action_payload?.destination || '';
+
+      // If the LLM inferred a source (e.g. Gate 14B from ticket context) that the user did NOT actually mention, default to Gate A9
+      if (rawSource && !message.toLowerCase().includes(rawSource.toLowerCase())) {
+        rawSource = 'Gate A9';
+      }
 
       if (!rawDest) {
         finalReply = 'Please specify a destination so I can find the route for you.';
