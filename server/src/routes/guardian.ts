@@ -8,6 +8,7 @@ import {
   removeGuardian,
   notifySecurityComplete,
   notifyLuggageComplete,
+  notifyJourneyStepComplete,
 } from '../controllers/guardianController';
 import { requireAuth, AuthRequest, extractUserId } from '../middleware/auth';
 
@@ -31,5 +32,6 @@ router.delete('/:id', requireAuth, removeGuardian);
 // Navigation checkpoint notification endpoints
 router.post('/navigation/security-complete', optionalAuth, notifySecurityComplete);
 router.post('/navigation/luggage-complete', optionalAuth, notifyLuggageComplete);
+router.post('/journey/step-complete', optionalAuth, notifyJourneyStepComplete);
 
 export default router;

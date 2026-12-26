@@ -548,3 +548,116 @@ export async function notifyLuggageComplete(req: AuthRequest, res: Response) {
     return res.status(500).json({ success: false, message: 'Internal server error' });
   }
 }
+
+const notifiedJourneySteps = new Set<string>();
+
+/**
+ * POST /api/guardian/journey/step-complete
+ * Sends guardian email notifications when step-2 or step-4 is completed.
+ */
+export async function notifyJourneyStepComplete(req: AuthRequest, res: Response) {
+  try {
+    const userId = req.userId || 'dev_passenger_user_id';
+    const rawStep = String(req.body?.step ?? '').trim().toLowerCase();
+    const journeyId = String(req.body?.journeyId ?? 'default').trim();
+
+    let normalizedStep: 'step-2' | 'step-4' | null = null;
+    if (rawStep === 'step-2' || rawStep === '2') normalizedStep = 'step-2';
+    else if (rawStep === 'step-4' || rawStep === '4') normalizedStep = 'step-4';
+
+    if (!normalizedStep) {
+      console.warn(`[GuardianController] Skipping journey notification for non-notified step: "${rawStep}"`);
+      return res.json({
+        success: true,
+        message: 'Step completed (no guardian email required for this step).',
+        guardianNotified: false,
+        skipped: true,
+      });
+    }
+
+    const dedupeKey = `${userId}:${journeyId}:${normalizedStep}`;
+    if (notifiedJourneySteps.has(dedupeKey)) {
+      return res.json({
+        success: true,
+        message: `Guardian already notified for ${normalizedStep}.`,
+        guardianNotified: false,
+        deduplicated: true,
+      });
+    }
+
+    let verifiedGuardians = await prisma.personalGuardian.findMany({
+      where: { userId, guardianVerified: true },
+    });
+
+    if (!verifiedGuardians || verifiedGuardians.length === 0) {
+      verifiedGuardians = await prisma.personalGuardian.findMany({
+        where: { guardianVerified: true },
+      });
+    }
+
+    if (!verifiedGuardians || verifiedGuardians.length === 0) {
+      console.warn(`[GuardianController] No verified guardians found for ${normalizedStep}; skipping email.`);
+      return res.json({
+        success: true,
+        message: 'No verified guardians found to notify.',
+        guardianNotified: false,
+      });
+    }
+
+    const subject =
+      normalizedStep === 'step-2'
+        ? 'Passenger Baggage Check-In Completed 🧳'
+        : 'Passenger Boarding Completed ✈️';
+
+    const bodyText =
+      normalizedStep === 'step-2'
+        ? 'Your Passenger has completed baggage check-in'
+        : 'Your Passenger has completed boarding the flight';
+
+    let notifiedCount = 0;
+    for (const g of verifiedGuardians) {
+      let config = await prisma.guardianEmailConfig.findUnique({
+        where: { userId_guardianEmail: { userId: g.userId, guardianEmail: g.guardianEmail } },
+      });
+      if (!config) {
+        config = await prisma.guardianEmailConfig.findFirst({
+          where: { guardianEmail: g.guardianEmail },
+        });
+      }
+
+      if (config) {
+        const decryptedPassword = decryptPassword(config.smtpAppPassword);
+        if (decryptedPassword) {
+          try {
+            await sendGuardianNotificationEmail(
+              g.guardianEmail,
+              subject,
+              bodyText,
+              { smtpUser: config.smtpUser, smtpAppPassword: decryptedPassword }
+            );
+            notifiedCount++;
+          } catch (e) {
+            console.error(`[GuardianController] Failed to notify guardian ${g.guardianEmail} for ${normalizedStep}:`, e);
+          }
+        }
+      }
+    }
+
+    if (notifiedCount > 0) {
+      notifiedJourneySteps.add(dedupeKey);
+    }
+
+    return res.json({
+      success: true,
+      message: `Journey ${normalizedStep} updates dispatched to ${notifiedCount} guardian(s).`,
+      guardianNotified: notifiedCount > 0,
+    });
+  } catch (err: any) {
+    console.error('[GuardianController] Error in notifyJourneyStepComplete:', err);
+    return res.json({
+      success: true,
+      message: 'Step completed (guardian notification could not be dispatched).',
+      guardianNotified: false,
+    });
+  }
+}
