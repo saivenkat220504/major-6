@@ -3,11 +3,15 @@
 A comprehensive smart airport management system containing real-time flight tracking, baggage status, AI assistance (Aura), live translation, and passenger notifications.
 
 ## Main Features
-- **Real-Time Flight & Baggage Tracking:** Track flights, gate changes, and baggage carousel updates.
-- **Aura AI Assistant:** Passenger AI assistant using Google Gemini/OpenRouter to resolve queries.
-- **Multilingual Support & Translation:** Live translation features.
-- **Emergency Contact & Telegram Bot Integration:** Connect with live agents or emergency personnel.
-- **Mobile Support:** Capacitor integration for generating Android APKs.
+- **Real-Time Flight & Baggage Tracking:** Track flights, gate changes, and baggage carousel updates with FCM push notifications.
+- **Terminal Navigation:** Indoor/outdoor wayfinding with MapLibre GL and A\* pathfinding.
+- **Step-by-Step Journey Guide:** Guided airport walkthrough from arrival to public transit.
+- **Personal Guardian:** OTP-verified guardian email alerts for security checkpoints, journey milestones, and SOS emergencies.
+- **Aura AI Assistant:** Passenger AI assistant using OpenRouter / Google Gemini to resolve airport queries.
+- **Multilingual Support & Translation:** Live voice and image translation features.
+- **Emergency Contact & Disability Assistance:** 24/7 Police, Medical, Fire, Wheelchair, and Staff Companion dispatch with Telegram Bot integration.
+- **Airport Transit Services:** Metro and airport bus/shuttle connectivity.
+- **Mobile Support:** Capacitor integration for generating Android APKs with Light & Dark Mode support.
 
 ## Technology Stack
 - **Frontend:** React, Vite, TailwindCSS, Capacitor, Leaflet, MapLibre GL
@@ -56,3 +60,38 @@ If you are a new developer setting up the project, you will also need specific s
 ## Important Notes on Security
 - **Never commit `.env` files.** The `.gitignore` prevents this, but be cautious if moving files.
 - Any secrets needed for APIs, DBs, or services should remain in your local `.env` and be provided by the author securely.
+
+## API Endpoints Overview
+
+| Route Group | Purpose |
+| --- | --- |
+| `/api/auth` | User registration & JWT login |
+| `/api/flight-info` | Flight terminal, gate, seat & delay tracking |
+| `/api/baggage` | Baggage tag lookup & BCAS/DGCA travel rules |
+| `/api/aura` | Aura AI assistant chat & tool-calling |
+| `/api/guardian` | Personal Guardian setup, OTP verification & milestone emails |
+| `/api/emergency-alert` | SOS & disability assistance dispatch |
+| `/api/transit-services` | Metro & airport bus connectivity |
+
+## Building the Android APK
+1. Inside `/client`, build the web bundle:
+   ```bash
+   npm run build
+   ```
+2. Sync web assets with Capacitor Android:
+   ```bash
+   npx cap sync android
+   ```
+3. Build the debug APK inside `/client/android`:
+   ```bash
+   .\gradlew.bat assembleDebug
+   ```
+
+## Required Environment Variables
+See `client/.env.example` and `server/.env.example` for full templates. Key variables include:
+- **Server:** `DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `LLM_API`
+- **Client:** `VITE_API_URL`, `VITE_GEMINI_API_KEY`, `VITE_ORS_MAP_API`
+
+## License & Contributors
+- **License:** MIT
+- **Maintainer:** [saivenkat220504](https://github.com/saivenkat220504)
