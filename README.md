@@ -13,6 +13,10 @@ A comprehensive smart airport management system containing real-time flight trac
 - **Airport Transit Services:** Metro and airport bus/shuttle connectivity.
 - **Mobile Support:** Capacitor integration for generating Android APKs with Light & Dark Mode support.
 
+## Engineering Highlights
+- **Indoor Wayfinding:** Custom **A\* pathfinding** over multi-level GeoJSON indoor graphs with level-aware node snapping and MapLibre GL 3D camera tracking.
+- **Security & Reliability:** **AES-256-CBC** encrypted guardian credentials + **bcrypt-hashed OTP** verification, and **PostgreSQL-persisted state snapshots** (`FlightStateSnapshot`, `BaggageStateSnapshot`) for deduplicated FCM push notifications across server restarts.
+
 ## Mobile App Screenshots
 
 | Boarding Pass Scanner | Home & Journey Guide | Personal Guardian | Aura AI Assistant | Emergency SOS (Telegram) |
