@@ -13,6 +13,12 @@ A comprehensive smart airport management system containing real-time flight trac
 - **Airport Transit Services:** Metro and airport bus/shuttle connectivity.
 - **Mobile Support:** Capacitor integration for generating Android APKs with Light & Dark Mode support.
 
+## Mobile App Screenshots
+
+| Boarding Pass Scanner | Home & Journey Guide | Personal Guardian | Aura AI Assistant | Emergency SOS (Telegram) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/01-boarding-pass-scanner.jpg" width="180" alt="Boarding Pass Scanner" /> | <img src="./docs/screenshots/02-home-journey-guide.jpg" width="180" alt="Home & Journey Guide" /> | <img src="./docs/screenshots/03-personal-guardian.jpg" width="180" alt="Personal Guardian" /> | <img src="./docs/screenshots/04-aura-ai-assistant.jpg" width="180" alt="Aura AI Assistant" /> | <img src="./docs/screenshots/05-emergency-telegram-sos.jpg" width="180" alt="Emergency SOS Telegram" /> |
+
 ## Technology Stack
 - **Frontend:** React, Vite, TailwindCSS, Capacitor, Leaflet, MapLibre GL
 - **Backend:** Node.js, Express, Socket.io, Prisma ORM, PostgreSQL
