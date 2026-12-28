@@ -17,43 +17,20 @@ A comprehensive smart airport management system containing real-time flight trac
 ## System Architecture
 
 ```mermaid
-flowchart TB
-    classDef client fill:#1e3a8a,stroke:#3b82f6,stroke-width:2px,color:#ffffff
-    classDef backend fill:#065f46,stroke:#10b981,stroke-width:2px,color:#ffffff
-    classDef db fill:#7c2d12,stroke:#f97316,stroke-width:2px,color:#ffffff
-    classDef ext fill:#4c1d95,stroke:#8b5cf6,stroke-width:2px,color:#ffffff
+flowchart LR
+    classDef client fill:#1e3a8a,stroke:#3b82f6,color:#fff
+    classDef backend fill:#065f46,stroke:#10b981,color:#fff
+    classDef db fill:#7c2d12,stroke:#f97316,color:#fff
+    classDef ext fill:#4c1d95,stroke:#8b5cf6,color:#fff
 
-    subgraph Client["Client App (React + Vite + Capacitor Android)"]
-        UI["UI Pages (Home, Flights, Baggage, Profile, Translate)"]:::client
-        Nav["Terminal Navigation (MapLibre GL + A* Pathfinding)"]:::client
-        AuraUI["Aura AI Chat & Voice UI"]:::client
-    end
+    C["Client App\n(React + Capacitor)"]:::client
+    S["Backend API\n(Node.js + Express)"]:::backend
+    DB[("PostgreSQL\n(Prisma)")]:::db
+    E["External Services\n(FCM, Resend, Telegram, LLM)"]:::ext
 
-    subgraph Server["Backend Server (Node.js + Express + Socket.io)"]
-        API["REST API & Auth Middleware"]:::backend
-        Watcher["Flight & Baggage Change Watcher"]:::backend
-        AuraCtrl["Aura LLM Controller"]:::backend
-        GuardianCtrl["Personal Guardian & Emergency Controller"]:::backend
-    end
-
-    DB[("PostgreSQL + Prisma ORM")]:::db
-
-    subgraph External["External Services"]
-        FCM["Firebase Cloud Messaging (FCM)"]:::ext
-        Resend["Resend Email API"]:::ext
-        Telegram["Telegram Bot API"]:::ext
-        LLM["OpenRouter / Google Gemini"]:::ext
-    end
-
-    UI -->|HTTPS / REST| API
-    Nav -->|Security Checkpoint| GuardianCtrl
-    AuraUI -->|POST /api/aura/chat| AuraCtrl
-    API <--> DB
-    Watcher <--> DB
-    Watcher -->|Push Alerts| FCM
-    AuraCtrl --> LLM
-    GuardianCtrl --> Resend
-    GuardianCtrl --> Telegram
+    C -->|REST / Map / AI| S
+    S <--> DB
+    S -->|Alerts & AI| E
 ```
 
 ## Project Structure
