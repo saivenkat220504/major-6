@@ -30,22 +30,7 @@ A comprehensive smart airport management system containing real-time flight trac
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    classDef client fill:#1e3a8a,stroke:#3b82f6,color:#fff
-    classDef backend fill:#065f46,stroke:#10b981,color:#fff
-    classDef db fill:#7c2d12,stroke:#f97316,color:#fff
-    classDef ext fill:#4c1d95,stroke:#8b5cf6,color:#fff
-
-    C["Client App\n(React + Capacitor)"]:::client
-    S["Backend API\n(Node.js + Express)"]:::backend
-    DB[("PostgreSQL\n(Prisma)")]:::db
-    E["External Services\n(FCM, Resend, Telegram, LLM)"]:::ext
-
-    C -->|REST / Map / AI| S
-    S <--> DB
-    S -->|Alerts & AI| E
-```
+<img src="./docs/architecture-diagram.jpg" width="650" alt="SIPAS System Architecture" />
 
 ## Project Structure
 - `/client` - Frontend React/Vite application.
